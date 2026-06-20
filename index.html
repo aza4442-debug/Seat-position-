@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SeatFlow Premium - 스마트 학급 자리 배치 시스템</title>
+  <meta name="description" content="학급 자리 배치를 더 재미있고 공정하게! 다양한 랜덤 뽑기 방식과 조건부 배치를 제공하는 스마트 자리 배치 툴입니다.">
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="glow-bg">
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar / Nav -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-chair logo-icon"></i>
+        <span>SeatFlow</span>
+      </div>
+      <nav class="nav-links">
+        <a id="nav-dashboard" class="active"><i class="fa-solid fa-table-cells-large"></i> 자리 배치판</a>
+        <a id="nav-students"><i class="fa-solid fa-users"></i> 학생 관리</a>
+        <a id="nav-settings"><i class="fa-solid fa-sliders"></i> 배치 조건 설정</a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>SeatFlow Premium v1.0</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-title">
+          <h1 id="main-panel-title">스마트 자리 배치판</h1>
+          <p id="current-date">로딩 중...</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="btn-export-image"><i class="fa-solid fa-print"></i> 인쇄 및 저장</button>
+        </div>
+      </header>
+
+      <!-- Dashboard Panel -->
+      <div id="panel-dashboard" class="panel active">
+        <!-- Stats Summary -->
+        <section class="stats-container">
+          <div class="stat-card">
+            <div class="stat-icon icon-purple">
+              <i class="fa-solid fa-users-line"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">등록 학생</span>
+              <h3 class="stat-value" id="stat-total-students">0</h3>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-blue">
+              <i class="fa-solid fa-mars"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">남학생 (M)</span>
+              <h3 class="stat-value" id="stat-boys">0</h3>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-pink">
+              <i class="fa-solid fa-venus"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">여학생 (F)</span>
+              <h3 class="stat-value" id="stat-girls">0</h3>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-green">
+              <i class="fa-solid fa-square-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">배치 완료</span>
+              <h3 class="stat-value" id="stat-placed">0 / 0</h3>
+            </div>
+          </div>
+        </section>
+
+        <!-- Board Workspace -->
+        <section class="board-container">
+          <div class="board-toolbar">
+            <div class="header-actions">
+              <div class="form-group flex-row" style="margin-bottom:0; flex-direction:row; align-items:center; gap:0.5rem;">
+                <label for="select-draw-mode" style="white-space:nowrap; margin-bottom:0;">뽑기 방식:</label>
+                <select id="select-draw-mode" style="padding: 0.5rem 1rem;">
+                  <option value="instant">완전 랜덤 배치</option>
+                  <option value="conditional">조건부 랜덤 배치</option>
+                  <option value="roulette">룰렛 한 명씩 뽑기</option>
+                  <option value="flip">제비 뽑기 (카드 뒤집기)</option>
+                </select>
+              </div>
+              <span class="mode-badge" id="badge-current-mode">일반 모드</span>
+            </div>
+            
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btn-reset-board"><i class="fa-solid fa-rotate-left"></i> 배치 초기화</button>
+              <button class="btn btn-primary" id="btn-start-draw"><i class="fa-solid fa-wand-magic-sparkles"></i> 배치 시작</button>
+              <button class="btn btn-success" id="btn-reveal-all" style="display:none;"><i class="fa-solid fa-eye"></i> 카드 전체 공개</button>
+            </div>
+          </div>
+
+          <!-- Visual Layout -->
+          <div class="teacher-desk-wrapper">
+            <div class="teacher-desk">
+              <i class="fa-solid fa-chalkboard"></i>칠 판 (교단)
+            </div>
+          </div>
+
+          <!-- Seating Chart -->
+          <div class="seating-grid" id="seating-grid" style="--grid-cols: 6;">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Student Management Panel -->
+      <div id="panel-students" class="panel">
+        <div class="panel-grid-2">
+          <!-- Add Student Form & Bulk Insert -->
+          <div class="card-panel">
+            <h2 class="card-panel-title"><i class="fa-solid fa-user-plus"></i> 학생 명단 관리</h2>
+            
+            <!-- Bulk Insert -->
+            <div class="form-group">
+              <label for="textarea-bulk-names">대량 등록 (직접 입력 / 붙여넣기)</label>
+              <textarea id="textarea-bulk-names" placeholder="학생 이름을 줄바꿈(엔터) 또는 쉼표(,)로 구분하여 입력하세요...&#10;예: 김철수, 이영희, 박민수, 최수지" style="height: 140px;"></textarea>
+              <div class="gender-select-wrapper" style="margin-top: 0.2rem;">
+                <button class="gender-btn active" data-gender="N" id="bulk-gender-n">구분 없음</button>
+                <button class="gender-btn" data-gender="M" id="bulk-gender-m">일괄 남학생</button>
+                <button class="gender-btn" data-gender="F" id="bulk-gender-f">일괄 여학생</button>
+              </div>
+              <button class="btn btn-success" id="btn-bulk-add" style="margin-top: 0.5rem;"><i class="fa-solid fa-plus-square"></i> 일괄 추가</button>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 0.5rem 0;">
+
+            <!-- Individual Student Add -->
+            <form id="form-single-student">
+              <h3 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">개별 등록</h3>
+              <input type="hidden" id="input-edit-id">
+              <div class="form-group" style="margin-bottom: 0.75rem;">
+                <label for="input-student-name">이름</label>
+                <input type="text" id="input-student-name" required placeholder="학생 이름">
+              </div>
+              <div class="form-group" style="margin-bottom: 0.75rem;">
+                <label>성별</label>
+                <div class="gender-select-wrapper">
+                  <button type="button" class="gender-btn active" data-gender="N" id="single-gender-n">선택 안함</button>
+                  <button type="button" class="gender-btn" data-gender="M" id="single-gender-m">남성 (M)</button>
+                  <button type="button" class="gender-btn" data-gender="F" id="single-gender-f">여성 (F)</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <button type="button" class="btn btn-secondary flex-1" id="btn-cancel-edit" style="display:none;">취소</button>
+                <button type="submit" class="btn btn-primary flex-1" id="btn-submit-student"><i class="fa-solid fa-user-check"></i> 저장</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Student List Table -->
+          <div class="card-panel">
+            <div class="card-panel-title" style="justify-content: space-between;">
+              <span><i class="fa-solid fa-list-ol"></i> 명단 내역</span>
+              <button class="btn btn-danger" id="btn-clear-students" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"><i class="fa-solid fa-trash"></i> 전체 명단 삭제</button>
+            </div>
+            <div class="table-container">
+              <table class="student-table">
+                <thead>
+                  <tr>
+                    <th>번호</th>
+                    <th>이름</th>
+                    <th>성별</th>
+                    <th style="text-align:right;">동작</th>
+                  </tr>
+                </thead>
+                <tbody id="student-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div id="panel-settings" class="panel">
+        <div class="panel-grid-2">
+          <!-- Left: Layout Grid Settings -->
+          <div class="card-panel">
+            <h2 class="card-panel-title"><i class="fa-solid fa-border-all"></i> 자리 크기 설정</h2>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="input-cols">가로 열 (Cols)</label>
+                <input type="number" id="input-cols" min="1" max="12" value="6">
+              </div>
+              <div class="form-group flex-1">
+                <label for="input-rows">세로 행 (Rows)</label>
+                <input type="number" id="input-rows" min="1" max="12" value="5">
+              </div>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-dark);">
+              * 가로x세로 크기(총 칸 수)는 총 학생 수보다 크거나 같아야 합니다.
+            </p>
+            <div class="form-group">
+              <label for="select-gender-mode">성별 배치 방식</label>
+              <select id="select-gender-mode">
+                <option value="none">제약 없음 (성별 무작위 믹스)</option>
+                <option value="alternate">남녀 교대 배치 (가로 방향 짝)</option>
+                <option value="split-half">남녀 좌우 분할 배치</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Right: Constraints (Fixed & Separated Seats) -->
+          <div class="card-panel">
+            <h2 class="card-panel-title"><i class="fa-solid fa-shield-halved"></i> 고급 제약 설정</h2>
+            
+            <div class="panel-grid-2" style="grid-template-columns: 1fr 1fr; gap:1.25rem;">
+              <!-- Seat Fixing Constraints -->
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <h3 style="font-size:0.95rem; font-weight:600; color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
+                  <i class="fa-solid fa-thumbtack"></i> 특정 자리 고정
+                </h3>
+                <div class="form-group">
+                  <label for="select-fix-student">학생 선택</label>
+                  <select id="select-fix-student">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="input-fix-seat-num">지정 자리 번호 (1번부터)</label>
+                  <input type="number" id="input-fix-seat-num" min="1" value="1">
+                </div>
+                <button class="btn btn-secondary" id="btn-add-fix-seat" style="padding: 0.5rem 1rem;"><i class="fa-solid fa-plus"></i> 고정 추가</button>
+                
+                <h4 style="font-size:0.8rem; font-weight:600; margin-top:0.5rem; color:var(--text-dark);">고정 목록</h4>
+                <div class="setting-list" id="fixed-seats-list">
+                  <!-- Empty items template -->
+                </div>
+              </div>
+
+              <!-- Forbidden Pairs Constraints -->
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <h3 style="font-size:0.95rem; font-weight:600; color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
+                  <i class="fa-solid fa-user-slash"></i> 짝 금지 (분리 설정)
+                </h3>
+                <div class="form-group">
+                  <label for="select-split-student-a">학생 A</label>
+                  <select id="select-split-student-a">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="select-split-student-b">학생 B</label>
+                  <select id="select-split-student-b">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+                <button class="btn btn-secondary" id="btn-add-split-pair" style="padding: 0.5rem 1rem;"><i class="fa-solid fa-plus"></i> 분리 추가</button>
+                
+                <h4 style="font-size:0.8rem; font-weight:600; margin-top:0.5rem; color:var(--text-dark);">분리 목록</h4>
+                <div class="setting-list" id="split-pairs-list">
+                  <!-- Empty items template -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Roulette Modal Overlay -->
+  <div class="modal-overlay" id="roulette-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎯 실시간 자리 룰렛</h2>
+        <button class="modal-close" id="btn-close-roulette">&times;</button>
+      </div>
+      <div class="roulette-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="roulette-canvas" width="340" height="340"></canvas>
+        <div class="winner-announce" id="roulette-winner-text">
+          준비 버튼을 눌러 돌려주세요!
+        </div>
+        <div class="header-actions" style="width:100%; justify-content:center;">
+          <button class="btn btn-primary" id="btn-spin-wheel" style="width: 140px; padding: 0.85rem;"><i class="fa-solid fa-circle-play"></i> 회전 시작</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
